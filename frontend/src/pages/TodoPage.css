@@ -35,6 +35,33 @@
   line-height: 1;
 }
 
+.view-toggle {
+  display: flex;
+  background: #f6f1e8;
+  border-radius: 999px;
+  padding: 4px;
+  margin-bottom: 20px;
+}
+
+.toggle-btn {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 10px 0;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: bold;
+  color: #8c827a;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.toggle-btn.active {
+  background: #fff;
+  color: #2f4a35;
+  box-shadow: 0 2px 8px rgba(80, 60, 40, 0.08);
+}
+
 .section h2 {
   margin: 0 0 12px;
   font-size: 18px;

@@ -37,7 +37,10 @@ def get_tasks(db: Session, member_id: int, status_filter: Optional[str] = None):
     """
     query = db.query(Task)
     if status_filter:
-        if status_filter == "pending_accept":
+        if status_filter == "family_all":
+            # 家庭全集，不按 member_id 过滤
+            pass
+        elif status_filter == "pending_accept":
             # 待接住：指派人为空，或指派给当前登录人但尚未被“接住”的任务
             query = query.filter(
                 Task.status == "pending_accept",
@@ -95,6 +98,16 @@ def complete_task(db: Session, task: Task) -> Task:
     完成任务。状态扭转为已完成 (completed)。
     """
     task.status = "completed"
+    db.commit()
+    db.refresh(task)
+    return task
+
+
+def start_task(db: Session, task: Task) -> Task:
+    """
+    开始执行任务，将状态扭转为 in_progress。
+    """
+    task.status = "in_progress"
     db.commit()
     db.refresh(task)
     return task

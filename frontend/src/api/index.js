@@ -110,6 +110,16 @@ export const api = {
   },
 
   /**
+   * 开始任务操作
+   * PATCH /api/tasks/{taskId}/start
+   */
+  async startTask(taskId) {
+    return request(`/api/tasks/${taskId}/start`, {
+      method: "PATCH",
+    });
+  },
+
+  /**
    * 完成任务操作
    * PATCH /api/tasks/{taskId}/complete
    */

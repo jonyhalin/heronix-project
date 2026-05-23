@@ -10,6 +10,7 @@
   display: flex;
   gap: 8px;
   margin-bottom: 10px;
+  align-items: center;
 }
 
 .status {
@@ -18,6 +19,15 @@
   font-size: 12px;
   background: #fff4e8;
   color: #d97706;
+}
+
+.owner-badge {
+  margin-left: auto;
+  font-size: 12px;
+  color: #7b7067;
+  background: #f6f1e8;
+  padding: 4px 8px;
+  border-radius: 999px;
 }
 
 .todo-card h3 {
@@ -39,17 +49,38 @@
   color: #6d6259;
 }
 
-.todo-complete-btn {  
-  width: 100%;  
-  margin-top: 14px;  
-  border: 0;  
-  border-radius: 16px;  
-  padding: 12px;  
-  background: #2f4a35;  
-  color: #fff;  
-  font-weight: bold;  
-  cursor: pointer;  
-} 
+.todo-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.todo-action-btn {
+  flex: 1;
+  border: 0;
+  border-radius: 16px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.secondary-btn {
+  background: #f3eee7;
+  color: #6d6259;
+}
+
+.start-btn {
+  background: #fff4e8;
+  color: #d97706;
+  border: 1px solid #ffd8a8;
+}
+
+.complete-btn {
+  background: #2f4a35;
+  color: #fff;
+}
 
 .completed-card {
   opacity: 0.6;
@@ -60,4 +91,9 @@
 .status-completed {
   background: #e6f4ea !important;
   color: #1e8e3e !important;
+}
+
+.status-inprogress {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
 }

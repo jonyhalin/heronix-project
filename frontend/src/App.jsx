@@ -22,6 +22,7 @@ const USERS = [
 
 export default function App() {
   const [tab, setTab] = useState("todos");
+  const [viewMode, setViewMode] = useState("my");
   const [currentUser, setCurrentUser] = useState(USERS[0]);
   const [todos, setTodos] = useState([]);
   const {
@@ -31,9 +32,9 @@ export default function App() {
     handleTransferTask
   } = useConfirmTasks();
 
-  async function refreshTodos() {
+  async function refreshTodos(mode = viewMode) {
     try {
-      const tasks = await api.fetchTasks();
+      const tasks = await api.fetchTasks(mode === "family" ? "family_all" : undefined);
       const filteredTasks = tasks.filter(t => t.status !== "pending_accept");
       
       const statusMap = {
@@ -49,6 +50,8 @@ export default function App() {
         place: task.description || "待确认",
         status: statusMap[task.status] || task.status,
         originalStatus: task.status,
+        ownerName: task.member?.display_name || "待分配",
+        isMine: task.member_id === currentUser.id,
       }));
 
       mappedTasks.sort((a, b) => {
@@ -65,12 +68,32 @@ export default function App() {
     }
   }
 
-  // 页面加载和每次切换身份时，写入对应的免密登录 Token
+  // 页面加载和每次切换身份、视图时重新拉取
   useEffect(() => {
     localStorage.setItem("user_token", currentUser.token);
     refreshConfirmTasks();
-    refreshTodos();
-  }, [currentUser]);
+    refreshTodos(viewMode);
+  }, [currentUser, viewMode]);
+
+  async function handleStartTodoTask(taskId) {
+    try {
+      await api.startTask(taskId);
+      await refreshTodos();
+    } catch (err) {
+      console.error(err);
+      alert(err.message || "开始任务失败");
+    }
+  }
+
+  async function handleTransferTodoTask(taskId, targetMemberId) {
+    try {
+      await api.transferTask(taskId, targetMemberId);
+      await refreshTodos();
+    } catch (err) {
+      console.error(err);
+      alert(err.message || "转交任务失败");
+    }
+  }
 
   async function handleCompleteTask(taskId, file) {
     try {
@@ -101,10 +124,14 @@ export default function App() {
         {tab === "todos" && (
           <TodoPage
             setTab={setTab}
+            viewMode={viewMode}
+            setViewMode={setViewMode}
             todos={todos}
             confirmTasks={confirmTasks}
             currentUser={currentUser}
             onCompleteTask={handleCompleteTask}
+            onStartTask={handleStartTodoTask}
+            onTransferTask={handleTransferTodoTask}
           />
         )}
         {tab === "assistant" && (

@@ -127,6 +127,28 @@ def transfer_task(
     return crud_tasks.transfer_task(db, task, transfer_in.target_member_id)
 
 
+@router.patch("/{task_id}/start", response_model=TaskResponse)
+def start_task(
+    task_id: int,
+    current_member: FamilyMember = Depends(get_current_member),
+    db: Session = Depends(get_db)
+):
+    """
+    【开始执行】操作。
+    """
+    task = crud_tasks.get_task_by_id(db, task_id)
+    if not task:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="任务未找到")
+        
+    if task.status != "accepted":
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"任务状态为 {task.status}，无法执行开始操作"
+        )
+
+    return crud_tasks.start_task(db, task)
+
+
 @router.patch("/{task_id}/complete", response_model=TaskResponse)
 def complete_task(
     task_id: int,
