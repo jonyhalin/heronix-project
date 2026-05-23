@@ -47,7 +47,7 @@ def get_tasks(db: Session, member_id: int, status_filter: Optional[str] = None):
             # 其他状态：当前登录人负责的，或当前登录人发起的
             query = query.filter(
                 Task.status == status_filter,
-                or_(Task.member_id == member_id, Task.creator_id == member_id)
+                or_(Task.member_id == member_id)
             )
     else:
         # 获取与当前用户有关的全部任务

@@ -18,34 +18,11 @@ const USERS = [
   { id: 2, name: "唐母", role: "外婆", avatar: "👵🏻", token: "token_tangmu" },
 ];
 
-const initialTodos = [
-  {
-    id: 1,
-    title: "拍照确认爸爸药盒剩余量",
-    time: "明天 10:00 前",
-    place: "家里 / 药箱旁",
-    owner: [{ role: "妈妈", avatar: "👩🏻" }],
-    type: "医疗照护",
-    status: "等待接住",
-  },
-  {
-    id: 2,
-    title: "确认周一是否能陪爸爸复诊",
-    time: "今晚 22:00 前",
-    place: "线上确认",
-    owner: [
-      { role: "妈妈", avatar: "👩🏻" },
-      { role: "丈夫", avatar: "👨🏻" },
-    ],
-    type: "复诊流程",
-    status: "未回应",
-  },
-];
 
 export default function App() {
   const [tab, setTab] = useState("todos");
   const [currentUser, setCurrentUser] = useState(USERS[0]);
-  const [todos, setTodos] = useState(initialTodos);
+  const [todos, setTodos] = useState([]);
   const {
     confirmTasks,
     refreshConfirmTasks,
@@ -53,11 +30,48 @@ export default function App() {
     handleTransferTask
   } = useConfirmTasks();
 
+  async function refreshTodos() {
+    try {
+      const tasks = await api.fetchTasks("accepted");
+      setTodos(
+        tasks.map((task) => ({
+          id: task.id,
+          title: task.title,
+          time: task.deadline_at || "未定时间",
+          place: task.description || "待确认",
+          owner: [
+            {
+              role: task.member?.display_name || "待分配",
+              avatar: "👤",
+            },
+          ],
+          type: task.description?.slice(0, 8) || "家庭待办",
+          status: task.status === "accepted" ? "已接住" : task.status,
+        }))
+      );
+    } catch (err) {
+      console.error("拉取待办任务失败", err);
+    }
+  }
+
   // 页面加载和每次切换身份时，写入对应的免密登录 Token
   useEffect(() => {
     localStorage.setItem("user_token", currentUser.token);
     refreshConfirmTasks();
+    refreshTodos();
   }, [currentUser]);
+
+  async function handleCompleteTask(taskId, file) {
+    try {
+      await api.uploadEvidence(taskId, file);
+      await api.completeTask(taskId);
+      await refreshTodos();
+    } catch (err) {
+      console.error(err);
+      alert(err.message || "完成任务失败");
+      throw err;
+    }
+  }
 
   const handleSwitchUser = () => {
     const currentIndex = USERS.findIndex((u) => u.token === currentUser.token);
@@ -79,6 +93,7 @@ export default function App() {
             todos={todos}
             confirmTasks={confirmTasks}
             currentUser={currentUser}
+            onCompleteTask={handleCompleteTask}
           />
         )}
         {tab === "assistant" && (

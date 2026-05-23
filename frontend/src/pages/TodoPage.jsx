@@ -2,15 +2,19 @@
  * 页面组件：待办事项首页
  * 功能：展示当前用户及其家庭成员的待办事项列表
  */
-import React from "react";
+import React, { useState } from "react";
+import CompleteTaskModal from "../components/CompleteTaskModal";
 import "./TodoPage.css";
 
-export default function TodoPage({ setTab, todos, confirmTasks, currentUser }) {
+export default function TodoPage({
+  setTab,
+  todos,
+  confirmTasks,
+  currentUser,
+  onCompleteTask,
+}) {
+  const [activeTask, setActiveTask] = useState(null);
   const hasPendingConfirm = confirmTasks.length > 0;
-
-  const myTodos = todos.filter((item) =>
-    item.owner.some((person) => person.role === currentUser.role)
-  );
 
   return (
     <div className="todo-page">
@@ -29,8 +33,8 @@ export default function TodoPage({ setTab, todos, confirmTasks, currentUser }) {
         </div>
 
         <div className="todo-list">
-          {myTodos.map((item) => (
-            <button className="todo-card" key={item.id}>
+          {todos.map((item) => (
+            <div className="todo-card" key={item.id}>
               <div className="todo-top">
                 <span className="tag">{item.type}</span>
                 <span className="status">{item.status}</span>
@@ -49,9 +53,25 @@ export default function TodoPage({ setTab, todos, confirmTasks, currentUser }) {
                   ))}
                 </div>
               </div>
-            </button>
+
+              <button
+                type="button"
+                className="todo-complete-btn"
+                onClick={() => setActiveTask(item)}
+              >
+                完成任务
+              </button>
+            </div>
           ))}
         </div>
+
+        {activeTask && (
+          <CompleteTaskModal
+            task={activeTask}
+            onClose={() => setActiveTask(null)}
+            onSubmit={onCompleteTask}
+          />
+        )}
       </section>
     </div>
   );
