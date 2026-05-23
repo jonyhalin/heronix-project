@@ -2,10 +2,23 @@
  * 页面组件：待办确认页
  * 功能：展示由语音助手生成、等待用户最终确认接受的新增待办任务
  */
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { api } from "../api/index.js";
 import "./ConfirmPage.css";
 
-export default function ConfirmPage({ confirmTasks }) {
+export default function ConfirmPage({ confirmTasks, onAccept, onTransfer }) {
+  const [members, setMembers] = useState([]);
+  const [openTransferTaskId, setOpenTransferTaskId] = useState(null);
+  useEffect(() => {
+    async function loadMembers() {
+      const [me, allMembers] = await Promise.all([
+        api.fetchMyInfo(),
+        api.fetchMembers(),
+      ]);
+      setMembers(allMembers.filter((m) => m.id !== me.id));
+    }
+    loadMembers().catch(console.error);
+  }, []);
   return (
     <div className="confirm-page">
       <div className="todo-list">
@@ -31,8 +44,42 @@ export default function ConfirmPage({ confirmTasks }) {
             </div>
 
             <div className="confirm-actions">
-              <button className="primary">确认接受</button>
-              <button>转交</button>
+            <button
+              className="primary"
+              onClick={() => onAccept(item.id)}
+            >
+              确认接受
+            </button>
+              <div className="transfer-wrap">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenTransferTaskId((prev) =>
+                      prev === item.id ? null : item.id
+                    )
+                  }
+                >
+                  转交
+                </button>
+
+                {openTransferTaskId === item.id && (
+                  <div className="transfer-dropdown">
+                    {members.map((member) => (
+                      <button
+                        key={member.id}
+                        type="button"
+                        className="transfer-option"
+                        onClick={() => {
+                          onTransfer(item.id, member.id);
+                          setOpenTransferTaskId(null);
+                        }}
+                      >
+                        {member.display_name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         ))}

@@ -3,6 +3,8 @@
  * 功能：管理全局状态（如：所有待办数据、当前选中的页面），并负责组合、切换具体的子页面
  */
 import { useState, useEffect } from "react";
+import { api } from "./api/index.js";
+import { useConfirmTasks } from "./hooks/useConfirmTasks.js";
 import TodoPage from "./pages/TodoPage";
 import AssistantPage from "./pages/AssistantPage";
 import ConfirmPage from "./pages/ConfirmPage";
@@ -40,31 +42,21 @@ const initialTodos = [
   },
 ];
 
-const initialConfirmTasks = [
-  {
-    id: 101,
-    title: "爸爸降压药余量确认",
-    time: "明天 10:00 前",
-    place: "家里药箱",
-    owner: {
-      role: "妈妈",
-      avatar: "👩🏻",
-    },
-    reason:
-      "小顾从聊天中识别到：爸爸降压药可能只剩两三天，需要有人确认药量。",
-    need: "上传药盒照片；如不足 3 天，需要购买或转交。",
-  },
-];
-
 export default function App() {
   const [tab, setTab] = useState("todos");
   const [currentUser, setCurrentUser] = useState(USERS[0]);
   const [todos, setTodos] = useState(initialTodos);
-  const [confirmTasks, setConfirmTasks] = useState(initialConfirmTasks);
+  const {
+    confirmTasks,
+    refreshConfirmTasks,
+    handleAcceptTask,
+    handleTransferTask
+  } = useConfirmTasks();
 
   // 页面加载和每次切换身份时，写入对应的免密登录 Token
   useEffect(() => {
     localStorage.setItem("user_token", currentUser.token);
+    refreshConfirmTasks();
   }, [currentUser]);
 
   const handleSwitchUser = () => {
@@ -73,18 +65,8 @@ export default function App() {
     setCurrentUser(USERS[nextIndex]);
   };
 
-  const handleTaskCreated = (newTask) => {
-    // 将后端返回的任务追加到待办确认列表
-    const confirmTask = {
-      id: newTask.id,
-      title: newTask.title,
-      time: newTask.deadline_at || "未定时间",
-      place: "待确认",
-      owner: { role: "协助者", avatar: "👤" },
-      reason: newTask.description,
-      need: "请确认并接住任务",
-    };
-    setConfirmTasks((prev) => [...prev, confirmTask]);
+  const handleTaskCreated = async () => {
+    await refreshConfirmTasks();
     setTab("confirm");
   };
 
@@ -105,7 +87,13 @@ export default function App() {
             currentUser={currentUser}
           />
         )}
-        {tab === "confirm" && <ConfirmPage confirmTasks={confirmTasks} />}
+        {tab === "confirm" && (
+          <ConfirmPage
+            confirmTasks={confirmTasks}
+            onAccept={handleAcceptTask}
+            onTransfer={handleTransferTask}
+          />
+        )}
       </main>
 
       <button className="role-switcher" onClick={handleSwitchUser}>

@@ -43,3 +43,36 @@
   background: #f3eee7;
   font-weight: bold;
 }
+
+.transfer-wrap {
+  position: relative;
+}
+
+.transfer-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 10;
+  background: #fff;
+  border: 1px solid #efe7dc;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.transfer-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #f3eee7;
+  border-radius: 0;
+  padding: 10px 12px;
+  background: #fff;
+  font-weight: normal;
+}
+
+.transfer-option:last-child {
+  border-bottom: 0;
+}
