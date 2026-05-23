@@ -61,5 +61,17 @@ INSERT INTO `tasks` (`id`, `title`, `description`, `creator_id`, `member_id`, `d
 (3, '买点低糖水果', '家里没水果了，下班顺路带点低糖的，比如柚子或者苹果。', 2, 1, DATE_ADD(NOW(), INTERVAL 5 HOUR), 'accepted'),
 (4, '修一下厨房的水龙头', '水龙头一直漏水，周末找时间修一下或者找个师傅来看看。', 1, 4, DATE_ADD(NOW(), INTERVAL 3 DAY), 'accepted'),
 (5, '去医院拿化验单', '上周的血液化验单出了，抽空去门诊大厅的自助机打印一下带回来。', 1, 3, DATE_ADD(NOW(), INTERVAL 1 DAY), 'in_progress'),
-(6, '提醒爸爸测血压', '今天下午让爸爸把血压测一下并记录下来。', 1, 2, DATE_SUB(NOW(), INTERVAL 1 DAY), 'completed');
+(6, '提醒爸爸测血压', '今天下午让爸爸把血压测一下并记录下来。', 1, 2, DATE_SUB(NOW(), INTERVAL 1 DAY), 'completed'),
+(7, '缴纳本月水电气费', '上个月的账单出了，记得今天在手机上把水电气费交一下。', 1, 4, DATE_ADD(NOW(), INTERVAL 12 HOUR), 'pending_accept'),
+(8, '去居委会登记老年体检', '居委会通知开始登记明年的老年人免费体检了，记得带上户口本去一趟。', 2, 3, DATE_ADD(NOW(), INTERVAL 3 DAY), 'pending_accept'),
+(9, '清理冰箱过期食物', '冰箱里有些很久没吃的东西可能坏了，趁周末大扫除清理一下。', 4, 1, DATE_ADD(NOW(), INTERVAL 2 DAY), 'accepted'),
+(10, '取快递（制氧机滤网）', '给爷爷买的制氧机滤网到了，在小区南门的丰巢柜，下班顺手拿一下。', 1, 4, DATE_SUB(NOW(), INTERVAL 2 HOUR), 'pending_accept'),
+(11, '预约口腔科看牙', '妈说牙齿有点疼，帮她在公众号上预约一下市医院的口腔科。', 1, 3, DATE_ADD(NOW(), INTERVAL 5 DAY), 'accepted'),
+(12, '买护工推荐的防褥疮垫', '李阿姨推荐了一个牌子的防褥疮垫，我发你链接了，记得今天下单。', 1, 4, DATE_ADD(NOW(), INTERVAL 1 DAY), 'in_progress'),
+(13, '检查轮椅刹车', '最近推轮椅感觉刹车有点不灵，买点润滑油或者找人调一下。', 3, 4, DATE_ADD(NOW(), INTERVAL 4 DAY), 'pending_accept'),
+(14, '陪妈去理发', '妈说头发长了想剪，周末陪她去楼下理发店弄一下。', 1, 1, DATE_ADD(NOW(), INTERVAL 2 DAY), 'accepted'),
+(15, '登记社保卡信息变更', '去社保局或者在 App 上把妈的社保卡手机号更新一下。', 4, 3, DATE_ADD(NOW(), INTERVAL 7 DAY), 'pending_accept'),
+(16, '补充家里的应急药箱', '创可贴和碘伏用完了，去药店补一些。', 2, 3, DATE_ADD(NOW(), INTERVAL 2 DAY), 'completed'),
+(17, '更新家庭监控密码', '监控密码很久没换了，为了安全起见重新设置一个，并同步给全家。', 1, 4, DATE_ADD(NOW(), INTERVAL 6 DAY), 'accepted'),
+(18, '记录本周饮食情况', '医生让记录一下这周的饮食日记，整理好发给营养师。', 1, 2, DATE_SUB(NOW(), INTERVAL 3 DAY), 'in_progress');
 

@@ -1,0 +1,63 @@
+.todo-card {
+  border-radius: 26px;
+  padding: 16px;
+  background: #fffdf9;
+  border: 1px solid #efe7dc;
+  text-align: left;
+}
+
+.todo-top {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.status {
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 12px;
+  background: #fff4e8;
+  color: #d97706;
+}
+
+.todo-card h3 {
+  margin-top: 14px;
+  margin-bottom: 18px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.info p {
+  margin: 0;
+  font-size: 13px;
+  color: #6d6259;
+}
+
+.todo-complete-btn {  
+  width: 100%;  
+  margin-top: 14px;  
+  border: 0;  
+  border-radius: 16px;  
+  padding: 12px;  
+  background: #2f4a35;  
+  color: #fff;  
+  font-weight: bold;  
+  cursor: pointer;  
+} 
+
+.completed-card {
+  opacity: 0.6;
+  filter: grayscale(0.6);
+  background: #fdfdfd;
+}
+
+.status-completed {
+  background: #e6f4ea !important;
+  color: #1e8e3e !important;
+}

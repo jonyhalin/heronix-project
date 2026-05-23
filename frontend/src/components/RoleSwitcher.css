@@ -1,0 +1,41 @@
+/* 限制活动范围在 480px 宽度内 */
+.role-switcher-wrapper {
+  position: fixed;
+  left: 50%;
+  bottom: 180px;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  pointer-events: none; /* 穿透点击，避免遮挡页面内容 */
+  z-index: 9999;
+}
+
+/* 实际的悬浮按钮 */
+.role-switcher {
+  position: absolute;
+  right: 16px;
+  bottom: 0;
+  pointer-events: auto; /* 恢复自身的点击事件 */
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2b2926;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+}
+
+.role-switcher:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.12);
+}
+
+.role-switcher:active {
+  transform: scale(0.95);
+}

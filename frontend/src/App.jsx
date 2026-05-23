@@ -9,6 +9,7 @@ import TodoPage from "./pages/TodoPage";
 import AssistantPage from "./pages/AssistantPage";
 import ConfirmPage from "./pages/ConfirmPage";
 import BottomNav from "./components/BottomNav";
+import RoleSwitcher from "./components/RoleSwitcher";
 import "./App.css";
 
 const USERS = [
@@ -32,23 +33,33 @@ export default function App() {
 
   async function refreshTodos() {
     try {
-      const tasks = await api.fetchTasks("accepted");
-      setTodos(
-        tasks.map((task) => ({
-          id: task.id,
-          title: task.title,
-          time: task.deadline_at || "未定时间",
-          place: task.description || "待确认",
-          owner: [
-            {
-              role: task.member?.display_name || "待分配",
-              avatar: "👤",
-            },
-          ],
-          type: task.description?.slice(0, 8) || "家庭待办",
-          status: task.status === "accepted" ? "已接住" : task.status,
-        }))
-      );
+      const tasks = await api.fetchTasks();
+      const filteredTasks = tasks.filter(t => t.status !== "pending_accept");
+      
+      const statusMap = {
+        accepted: "已接住",
+        in_progress: "执行中",
+        completed: "已完成"
+      };
+
+      const mappedTasks = filteredTasks.map((task) => ({
+        id: task.id,
+        title: task.title,
+        time: task.deadline_at || "未定时间",
+        place: task.description || "待确认",
+        status: statusMap[task.status] || task.status,
+        originalStatus: task.status,
+      }));
+
+      mappedTasks.sort((a, b) => {
+        const aCompleted = a.originalStatus === "completed";
+        const bCompleted = b.originalStatus === "completed";
+        if (aCompleted && !bCompleted) return 1;
+        if (!aCompleted && bCompleted) return -1;
+        return 0;
+      });
+
+      setTodos(mappedTasks);
     } catch (err) {
       console.error("拉取待办任务失败", err);
     }
@@ -111,9 +122,7 @@ export default function App() {
         )}
       </main>
 
-      <button className="role-switcher" onClick={handleSwitchUser}>
-        身份: {currentUser.name} ({currentUser.role}) [切换]
-      </button>
+      <RoleSwitcher currentUser={currentUser} onSwitchUser={handleSwitchUser} />
  
       <BottomNav active={tab} onChange={setTab} />
     </div>

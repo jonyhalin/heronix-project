@@ -14,10 +14,6 @@ export function useConfirmTasks() {
           title: task.title,
           time: task.deadline_at || "未定时间",
           place: task.description || "待确认",
-          owner: {
-            role: task.member?.display_name || "待分配",
-            avatar: "👤",
-          },
           reason: task.description || "",
           need: "请确认并接住任务",
         }))

@@ -4,6 +4,7 @@
  */
 import React, { useState } from "react";
 import CompleteTaskModal from "../components/CompleteTaskModal";
+import TodoCard from "../components/TodoCard";
 import "./TodoPage.css";
 
 export default function TodoPage({
@@ -34,34 +35,11 @@ export default function TodoPage({
 
         <div className="todo-list">
           {todos.map((item) => (
-            <div className="todo-card" key={item.id}>
-              <div className="todo-top">
-                <span className="tag">{item.type}</span>
-                <span className="status">{item.status}</span>
-              </div>
-
-              <h3>{item.title}</h3>
-
-              <div className="info">
-                <p>⏰ {item.time}</p>
-                <p>📍 {item.place}</p>
-                <div className="owner-row">
-                  {item.owner.map((person) => (
-                    <div className="owner-avatar" key={person.role}>
-                      {person.avatar}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="todo-complete-btn"
-                onClick={() => setActiveTask(item)}
-              >
-                完成任务
-              </button>
-            </div>
+            <TodoCard 
+              key={item.id} 
+              item={item} 
+              onClick={() => setActiveTask(item)} 
+            />
           ))}
         </div>
 
