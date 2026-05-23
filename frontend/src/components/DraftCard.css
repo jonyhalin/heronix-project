@@ -1,0 +1,48 @@
+.draft-card {
+  border-radius: 26px;
+  padding: 16px;
+  background: #fffdf9;
+  border: 1px solid #efe7dc;
+  text-align: left;
+}
+
+.draft-card h3 {
+  margin-top: 14px;
+  margin-bottom: 18px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.draft-card p {
+  margin: 0 0 6px 0;
+  font-size: 13px;
+  color: #6d6259;
+}
+
+.draft-label {
+  font-size: 12px !important;
+  color: #1fa66a !important;
+  font-weight: bold;
+  margin-bottom: 10px !important;
+}
+
+.draft-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.draft-actions button {
+  border: 0;
+  border-radius: 16px;
+  padding: 12px;
+  background: #f3eee7;
+  font-weight: bold;
+}
+
+.draft-hint {
+  margin-top: 14px !important;
+  color: #e85f67 !important;
+  font-weight: 500;
+}

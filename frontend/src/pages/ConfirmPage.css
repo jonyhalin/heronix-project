@@ -1,0 +1,45 @@
+.confirm-page {
+  width: 100%;
+}
+
+.confirm-card {
+  border-radius: 26px;
+  padding: 16px;
+  background: #fffdf9;
+  border: 1px solid #efe7dc;
+  text-align: left;
+}
+
+.confirm-card h3 {
+  margin-top: 14px;
+  margin-bottom: 18px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.reason {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 18px;
+  background: #faf7f1;
+}
+
+.reason p {
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+
+.confirm-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.confirm-actions button {
+  border: 0;
+  border-radius: 16px;
+  padding: 12px;
+  background: #f3eee7;
+  font-weight: bold;
+}
