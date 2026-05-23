@@ -34,9 +34,6 @@ def validate_task_draft(db: Session, draft: TaskDraft) -> ValidationResult:
         missing.append("title")
         questions.append("这个任务的标题/要做什么？")
 
-    if not draft.description or not draft.description.strip():
-        missing.append("description")
-        questions.append("能简单说一句要做什么以及完成标准吗？")
 
     if not draft.member_id:
         missing.append("member_id")

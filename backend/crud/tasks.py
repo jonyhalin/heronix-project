@@ -98,3 +98,25 @@ def complete_task(db: Session, task: Task) -> Task:
     db.commit()
     db.refresh(task)
     return task
+
+
+def render_tasks_for_prompt(db: Session) -> str:
+    """
+    将所有任务转换成文本，用于大模型的系统 Prompt 作为上下文。
+    """
+    tasks = db.query(Task).order_by(Task.created_at.desc()).limit(30).all()
+    if not tasks:
+        return "当前无任何历史任务信息。"
+    
+    lines = []
+    for t in tasks:
+        creator_name = t.creator.display_name if t.creator else "未知"
+        member_name = t.member.display_name if t.member else "未分配"
+        deadline = t.deadline_at.strftime("%Y-%m-%d %H:%M:%S") if t.deadline_at else "无"
+        desc = t.description or "无"
+        lines.append(
+            f"- 任务ID: {t.id} | 标题: {t.title} | 创建人: {creator_name} | 责任人: {member_name} | "
+            f"截止时间: {deadline} | 状态: {t.status} | 任务详情背景: {desc}"
+        )
+    return "\n".join(lines)
+

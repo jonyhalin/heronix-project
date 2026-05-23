@@ -60,6 +60,7 @@ async def llm_chat_create(
         decision = await chain.ainvoke(
             messages=payload.messages,
             members_text=members_text,
+            tasks_text=crud_tasks.render_tasks_for_prompt(db),
             current_draft=payload.currentDraft,
             now=datetime.now(),
         )

@@ -4,6 +4,7 @@
  */
 import React, { useState, useRef } from "react";
 import DraftCard from "../components/DraftCard";
+import { api } from "../api";
 import "./AssistantPage.css";
 
 export default function AssistantPage({ onTaskCreated, currentUser }) {
@@ -40,24 +41,7 @@ export default function AssistantPage({ onTaskCreated, currentUser }) {
           content: m.text,
         }));
 
-      const res = await fetch("/api/tasks/llm-chat-create", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-token": currentUser.token,
-        },
-        body: JSON.stringify({
-          messages: apiMessages,
-          currentDraft: draftCard ? draftCard.raw : null,
-        }),
-      });
-
-      if (!res.ok) throw new Error("服务器响应错误");
-
-      const data = await res.json();
-      if (data.code !== 0) throw new Error(data.message || "请求失败");
-
-      const result = data.data;
+      const result = await api.chatWithLLM(apiMessages, draftCard ? draftCard.raw : null);
 
       if (result.status === "need_more_info") {
         setMessages((prev) => [...prev, { role: "ai", text: result.question }]);
@@ -87,7 +71,7 @@ export default function AssistantPage({ onTaskCreated, currentUser }) {
           owner: result.draft.member_id
             ? `成员ID: ${result.draft.member_id}`
             : "未指定",
-          need: result.draft.description,
+          need: result.draft.description || "无详情",
           isComplete: true,
         });
       }
@@ -103,16 +87,7 @@ export default function AssistantPage({ onTaskCreated, currentUser }) {
     if (!draftCard || !draftCard.isComplete) return;
     setIsSending(true);
     try {
-      const res = await fetch("/api/tasks", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-token": currentUser.token,
-        },
-        body: JSON.stringify(draftCard.raw),
-      });
-      if (!res.ok) throw new Error("创建任务失败");
-      const data = await res.json();
+      const data = await api.createTask(draftCard.raw);
       setDraftCard(null);
       onTaskCreated(data);
     } catch (err) {
@@ -139,21 +114,9 @@ export default function AssistantPage({ onTaskCreated, currentUser }) {
         });
         setIsSending(true);
         try {
-          const formData = new FormData();
-          formData.append("audio", audioBlob, "voice.webm");
-          formData.append("format", "webm");
-
-          const res = await fetch("/api/asr/transcribe", {
-            method: "POST",
-            body: formData,
-          });
-
-          if (!res.ok) throw new Error("语音识别失败");
-          const data = await res.json();
-          if (data.code !== 0) throw new Error(data.message || "识别失败");
-
-          if (data.data.text) {
-            callLLM(data.data.text);
+          const data = await api.transcribeAudio(audioBlob);
+          if (data.text) {
+            callLLM(data.text);
           }
         } catch (err) {
           console.error(err);

@@ -17,6 +17,14 @@
    - 所有的 open() 操作必须显式指定 encoding='utf-8'。
    - 所有返回中文字符串的 json.dumps() 必须指定 ensure_ascii=False。
    - 配置环境时需在 .env 中声明 PYTHONIOENCODING=utf-8。
+4. 前端统一 API 接口调用规范：
+   - 所有的前后端交互必须统一使用 `src/api/index.js` 导出的 `api` 对象。
+   - 严禁在页面或组件中直接使用原生的 `fetch`、`axios` 或其他第三方库发起请求。
+   - 身份验证 token 从 `localStorage` 获取，并在 `api/index.js` 中自动以 `x-token` 请求头注入，无须在业务组件内手动处理。
+   - 本项目的接口定义与前端交互设计非一成不变。前后端开发人员可根据实际联调需要随时协商、修改并重构接口字段，以实现最短完成路径与最优用户体验为唯一目标。
+
+
+
 
 ## 三、Git 提交规范
 所有代码修改的 Commit Message 必须遵循以下结构化格式（参考 Conventional Commits）：

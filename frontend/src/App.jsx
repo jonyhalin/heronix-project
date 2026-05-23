@@ -2,18 +2,19 @@
  * 根组件：App
  * 功能：管理全局状态（如：所有待办数据、当前选中的页面），并负责组合、切换具体的子页面
  */
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import TodoPage from "./pages/TodoPage";
 import AssistantPage from "./pages/AssistantPage";
 import ConfirmPage from "./pages/ConfirmPage";
 import BottomNav from "./components/BottomNav";
 import "./App.css";
 
-const currentUser = {
-  role: "妈妈",
-  avatar: "👩🏻",
-  token: "token_tangning", // 假设使用唐宁的主账号 token
-};
+const USERS = [
+  { id: 1, name: "唐宁", role: "妈妈", avatar: "👩🏻", token: "token_tangning" },
+  { id: 3, name: "唐弟", role: "弟弟", avatar: "👦🏻", token: "token_tangdi" },
+  { id: 4, name: "周勉", role: "爸爸", avatar: "👨🏻", token: "token_zhoumian" },
+  { id: 2, name: "唐母", role: "外婆", avatar: "👵🏻", token: "token_tangmu" },
+];
 
 const initialTodos = [
   {
@@ -57,8 +58,20 @@ const initialConfirmTasks = [
 
 export default function App() {
   const [tab, setTab] = useState("todos");
+  const [currentUser, setCurrentUser] = useState(USERS[0]);
   const [todos, setTodos] = useState(initialTodos);
   const [confirmTasks, setConfirmTasks] = useState(initialConfirmTasks);
+
+  // 页面加载和每次切换身份时，写入对应的免密登录 Token
+  useEffect(() => {
+    localStorage.setItem("user_token", currentUser.token);
+  }, [currentUser]);
+
+  const handleSwitchUser = () => {
+    const currentIndex = USERS.findIndex((u) => u.token === currentUser.token);
+    const nextIndex = (currentIndex + 1) % USERS.length;
+    setCurrentUser(USERS[nextIndex]);
+  };
 
   const handleTaskCreated = (newTask) => {
     // 将后端返回的任务追加到待办确认列表
@@ -95,6 +108,10 @@ export default function App() {
         {tab === "confirm" && <ConfirmPage confirmTasks={confirmTasks} />}
       </main>
 
+      <button className="role-switcher" onClick={handleSwitchUser}>
+        身份: {currentUser.name} ({currentUser.role}) [切换]
+      </button>
+ 
       <BottomNav active={tab} onChange={setTab} />
     </div>
   );
