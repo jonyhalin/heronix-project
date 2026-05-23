@@ -96,14 +96,11 @@ async def llm_chat_create(
         if not assigned_member:
             raise HTTPException(status_code=400, detail=f"member_id={task_in.member_id} 不存在")
 
-    task = crud_tasks.create_task(db, task_in, current_member.id)
-    task_response = TaskResponse.model_validate(task)
-
     return ok(
         {
-            "status": "created",
-            "task": task_response.model_dump(mode="json"),
+            "status": "ready_to_create",
+            "draft": decision.draft.model_dump(),
             "llmRaw": decision.model_dump(),
         },
-        message="created",
+        message="ready_to_create",
     )
