@@ -22,6 +22,8 @@ export default function AssistantPage({ onTaskCreated, currentUser }) {
 
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
+  const wantsRecordingRef = useRef(false);
+  const startingRecordingRef = useRef(false);
 
   async function callLLM(userText) {
     if (!userText.trim()) return;
@@ -98,9 +100,27 @@ export default function AssistantPage({ onTaskCreated, currentUser }) {
     }
   }
 
+  const resetRecordingState = () => {
+    wantsRecordingRef.current = false;
+    startingRecordingRef.current = false;
+    setIsRecording(false);
+    mediaRecorderRef.current = null;
+  };
+
   const startRecording = async () => {
+    if (isSending || isRecording || startingRecordingRef.current) return;
+
+    wantsRecordingRef.current = true;
+    startingRecordingRef.current = true;
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      if (!wantsRecordingRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+
       const recorder = new MediaRecorder(stream);
       audioChunksRef.current = [];
 
@@ -109,38 +129,75 @@ export default function AssistantPage({ onTaskCreated, currentUser }) {
       };
 
       recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+
         const audioBlob = new Blob(audioChunksRef.current, {
           type: "audio/webm",
         });
+
+        if (audioBlob.size < 500) {
+          setErrorMsg("录音时间太短，请重新点击录音");
+          resetRecordingState();
+          return;
+        }
+
         setIsSending(true);
         try {
           const data = await api.transcribeAudio(audioBlob);
-          if (data.text) {
-            callLLM(data.text);
+          setIsSending(false);
+
+          if (data.text?.trim()) {
+            await callLLM(data.text.trim());
+          } else {
+            setErrorMsg("未识别到语音内容，请重试");
           }
         } catch (err) {
           console.error(err);
-          alert("语音识别错误：" + err.message);
+          setErrorMsg(err.message || "语音识别失败，请重试");
         } finally {
           setIsSending(false);
+          resetRecordingState();
         }
       };
 
-      recorder.start();
+      if (!wantsRecordingRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+
       mediaRecorderRef.current = recorder;
+      recorder.start();
       setIsRecording(true);
     } catch (err) {
       console.error("获取麦克风权限失败", err);
-      alert("无法访问麦克风，请检查权限设置");
+      setErrorMsg("无法访问麦克风，请检查权限设置");
+      resetRecordingState();
+    } finally {
+      startingRecordingRef.current = false;
     }
   };
 
   const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop();
-      mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
-      setIsRecording(false);
+    wantsRecordingRef.current = false;
+    setIsRecording(false);
+
+    const recorder = mediaRecorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      recorder.stop();
+    } else {
+      startingRecordingRef.current = false;
     }
+  };
+
+  const toggleVoiceInput = () => {
+    if (isSending) return;
+
+    if (isRecording || startingRecordingRef.current || mediaRecorderRef.current) {
+      stopRecording();
+      return;
+    }
+
+    startRecording();
   };
 
   return (
@@ -180,11 +237,10 @@ export default function AssistantPage({ onTaskCreated, currentUser }) {
 
       <div className="chat-input">
         <button
+          type="button"
           className={`voice ${isRecording ? "recording" : ""}`}
-          onMouseDown={startRecording}
-          onMouseUp={stopRecording}
-          onTouchStart={startRecording}
-          onTouchEnd={stopRecording}
+          onClick={toggleVoiceInput}
+          disabled={isSending}
         >
           🎙
         </button>
@@ -193,7 +249,7 @@ export default function AssistantPage({ onTaskCreated, currentUser }) {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={
-            isRecording ? "正在录音，松开发送..." : "输入新的待办事项..."
+            isRecording ? "正在录音，再次点击 🎙 结束..." : "输入新的待办事项..."
           }
           disabled={isSending || isRecording}
           onKeyDown={(e) => {
